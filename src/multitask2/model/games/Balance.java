@@ -94,7 +94,7 @@ public final class Balance implements Game {
   private void positionAndSpeed(double dt, double difficulty) {
     var acceleration = GRAVITY * Math.sin(Math.toRadians(tilt)) * (1 + difficulty / 4);
     speed += acceleration * dt;
-    speed *= FRICTION;
+    speed *= Math.pow(FRICTION, dt * 60);
     position += speed * dt;
   }
 
