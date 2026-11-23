@@ -49,22 +49,17 @@ public final class Avoid implements Game {
      */
     public record Missile(double x, int row, boolean direction) {
         /**
-         * Crée un missile déplacé horizontalement vers la gauche, en conservant sa rangée.
+         * Crée un missile déplacé horizontalement en fonctione de la direction en conservant sa rangée.
          *
          * @param dx déplacement horizontal à ajouter à la position courante
          * @return nouvelle valeur immuable représentant le missile déplacé
          */
-        private Missile moveRight(double dx) {
-            return new Missile(x + dx, row, direction);
-        }
-        /**
-         * Crée un missile déplacé horizontalement vers la droite, en conservant sa rangée.
-         *
-         * @param dx déplacement horizontal à ajouter à la position courante
-         * @return nouvelle valeur immuable représentant le missile déplacé
-         */
-        private Missile moveLeft(double dx) {
-            return new Missile(x - dx, row, direction);
+        
+        private Missile move(double dx){
+            if(direction)
+                return new Missile(x + dx, row, true);
+            else
+                return new Missile(x - dx, row, false);
         }
     }
     
@@ -149,9 +144,9 @@ public final class Avoid implements Game {
         
         if (spawnTimer < 0) {
             if(alterne)
-                missiles.add(new Missile(0.0, random.nextInt(ROWS), alterne));
+                missiles.add(new Missile(0.0, random.nextInt(ROWS), true));
             else
-                missiles.add(new Missile(WIDTH, random.nextInt(ROWS), alterne));
+                missiles.add(new Missile(WIDTH, random.nextInt(ROWS), false));
             spawnTimer = spawnInterval;
         }
     }
@@ -163,10 +158,9 @@ public final class Avoid implements Game {
      * @param dt         durée du pas de simulation, en secondes
      * @param difficulty niveau de difficulté global
      */
-    private void moveMissiles(double dt, double difficulty, boolean direction) {
+    private void moveMissiles(double dt, double difficulty) {
         var missileSpeed = BASE_MISSILE_SPEED + difficulty * 10;
-        if(direction)
-        missiles.replaceAll(m -> m.moveRight(dt * missileSpeed));
+        missiles.replaceAll(m -> m.move(dt * missileSpeed));
     }
     
     /**
