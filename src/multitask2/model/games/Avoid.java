@@ -45,7 +45,7 @@ public final class Avoid implements Game {
      *
      * @param x   position horizontale du missile dans les coordonnées du modèle
      * @param row indice de la rangée occupée par le missile
-     * @param direction soit true ou false (true represente Gauche et false Droite)
+     * @param direction soit true ou false (true represente vers la droite et false vers la gauche)
      */
     public record Missile(double x, int row, boolean direction) {
         /**
@@ -163,8 +163,9 @@ public final class Avoid implements Game {
      * @param dt         durée du pas de simulation, en secondes
      * @param difficulty niveau de difficulté global
      */
-    private void moveMissiles(double dt, double difficulty) {
+    private void moveMissiles(double dt, double difficulty, boolean direction) {
         var missileSpeed = BASE_MISSILE_SPEED + difficulty * 10;
+        if(direction)
         missiles.replaceAll(m -> m.moveRight(dt * missileSpeed));
     }
     
