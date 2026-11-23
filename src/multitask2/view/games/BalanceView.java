@@ -44,7 +44,7 @@ public final class BalanceView implements GameView {
 
     var centerX = area.x + area.width / 2;
     var centerY = area.y + area.height / 2;
-    var halfPlank = area.width / 2 - 170;
+    var halfPlank = area.width / 2 - 250;
 
     var tiltRad = Math.toRadians(balance.tilt());
     var dx = (int) (halfPlank * Math.cos(tiltRad));
@@ -56,7 +56,7 @@ public final class BalanceView implements GameView {
     var rightY = centerY + dy;
 
     graphics.setColor(Color.BLACK);
-    graphics.setStroke(new BasicStroke(10));
+    graphics.setStroke(new BasicStroke(14));
     graphics.drawLine(leftX, leftY, rightX, rightY);
 
     var t = balance.position() / Balance.TRACK_HALF_LENGTH + 1;
