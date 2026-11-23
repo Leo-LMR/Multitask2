@@ -45,6 +45,7 @@ public final class Avoid implements Game {
      *
      * @param x   position horizontale du missile dans les coordonnées du modèle
      * @param row indice de la rangée occupée par le missile
+     * @param direction soit true ou false (true represente Gauche et false Droite)
      */
     public record Missile(double x, int row, boolean direction) {
         /**
