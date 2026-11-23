@@ -46,16 +46,24 @@ public final class Avoid implements Game {
      * @param x   position horizontale du missile dans les coordonnées du modèle
      * @param row indice de la rangée occupée par le missile
      */
-    public record Missile(double x, int row) {
-        
+    public record Missile(double x, int row, boolean direction) {
         /**
-         * Crée un missile déplacé horizontalement, en conservant sa rangée.
+         * Crée un missile déplacé horizontalement vers la gauche, en conservant sa rangée.
          *
          * @param dx déplacement horizontal à ajouter à la position courante
          * @return nouvelle valeur immuable représentant le missile déplacé
          */
         private Missile moveRight(double dx) {
-            return new Missile(x + dx, row);
+            return new Missile(x + dx, row, direction);
+        }
+        /**
+         * Crée un missile déplacé horizontalement vers la droite, en conservant sa rangée.
+         *
+         * @param dx déplacement horizontal à ajouter à la position courante
+         * @return nouvelle valeur immuable représentant le missile déplacé
+         */
+        private Missile moveLeft(double dx) {
+            return new Missile(x - dx, row, direction);
         }
     }
     
@@ -135,9 +143,14 @@ public final class Avoid implements Game {
      */
     private void spawnMissiles(double dt, double difficulty) {
         var spawnInterval = Math.max(0.45, BASE_SPAWN_INTERVAL - difficulty * 0.15);
+        var alterne = random.nextBoolean();
         spawnTimer -= dt;
+        
         if (spawnTimer < 0) {
-            missiles.add(new Missile(0.0, random.nextInt(ROWS)));
+            if(alterne)
+                missiles.add(new Missile(0.0, random.nextInt(ROWS), alterne));
+            else
+                missiles.add(new Missile(WIDTH, random.nextInt(ROWS), alterne));
             spawnTimer = spawnInterval;
         }
     }
@@ -165,7 +178,7 @@ public final class Avoid implements Game {
         if (missiles.stream().anyMatch(m -> m.x >= (WIDTH/2) && m.row == row)) {
             return false;
         }
-        missiles.removeIf(m -> m.x >= (WIDTH/2));
+        missiles.removeIf(m -> m.x >= (WIDTH/2) + 5);
         return true;
     }
     
