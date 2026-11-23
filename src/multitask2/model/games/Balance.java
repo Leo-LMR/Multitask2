@@ -23,7 +23,7 @@ public final class Balance implements Game {
   public static final double MAX_TILT_DEGREES = 35;
 
   /** Vitesse de variation de l'inclinaison, en degrés par seconde. */
-  private static final double TILT_SPEED_DEG_PER_SEC = 90;
+  private static final double TILT_SPEED_DEG_PER_SEC = 60;
   /** Accélération gravitationnelle de base utilisée par la simulation. */
   private static final double GRAVITY = 45;
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
@@ -109,7 +109,7 @@ public final class Balance implements Game {
    * @param dt durée du pas de simulation, en secondes
    */
   private void adaptTiltToBall(double dt) {
-    var movement = speed * 0.3;
+    var movement = speed * 0.1;
     tilt += movement * dt;
     tilt = Game.dontExceed(tilt, MAX_TILT_DEGREES);
   }
