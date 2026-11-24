@@ -34,7 +34,7 @@ public final class Avoid implements Game {
     /**
      * Vitesse de déplacement initiale d'un missile, en unités par seconde.
      */
-    private static final double BASE_MISSILE_SPEED = 15;
+    private static final double BASE_MISSILE_SPEED = 2;
     /**
      * Intervalle initial entre deux apparitions de missiles, en secondes.
      */
@@ -45,9 +45,9 @@ public final class Avoid implements Game {
      *
      * @param x   position horizontale du missile dans les coordonnées du modèle
      * @param row indice de la rangée occupée par le missile
-     * @param direction soit true ou false (true represente vers la droite et false vers la gauche)
+     * @param goingRight soit true ou false
      */
-    public record Missile(double x, int row, boolean direction) {
+    public record Missile(double x, int row, boolean goingRight) {
         /**
          * Crée un missile déplacé horizontalement en fonctione de la direction en conservant sa rangée.
          *
@@ -56,7 +56,7 @@ public final class Avoid implements Game {
          */
         
         private Missile move(double dx){
-            if(direction)
+            if(goingRight)
                 return new Missile(x + dx, row, true);
             else
                 return new Missile(x - dx, row, false);
@@ -171,10 +171,14 @@ public final class Avoid implements Game {
      * @return {@code false} si un missile a atteint le joueur ; {@code true} sinon
      */
     private boolean checkBorder() {
-        if (missiles.stream().anyMatch(m -> m.x >= (WIDTH/2) && m.row == row)) {
+        if (missiles.stream().anyMatch(m -> m.x >= (WIDTH/2)-1 && m.row == row && m.goingRight)
+            ||
+            missiles.stream().anyMatch(m -> m.x <= (WIDTH/2)+2 && m.row == row && !m.goingRight)
+           ) {
             return false;
         }
-        missiles.removeIf(m -> m.x >= (WIDTH/2) + 5);
+        missiles.removeIf(m -> m.x >= (WIDTH/2)-1 && m.goingRight);
+        missiles.removeIf(m -> m.x <= (WIDTH/2)+2 && !m.goingRight);
         return true;
     }
     
