@@ -46,24 +46,38 @@ public final class AvoidView implements GameView {
         GameView.checkInput(graphics, avoider, area);
         
         var scaleX = area.width / Avoid.WIDTH;
-        var scaleY = area.height / (2 * Avoid.ROWS);
-        IntUnaryOperator rowToY = row -> area.y + (int) ((2 * Avoid.ROWS - 2 * row - 1) * scaleY);
-        
-        graphics.setColor(new Color(120, 120, 140));
-        graphics.fillRect(area.x + (area.width / 2), area.y, 8, area.height);
+        var scaleY = area.height * 0.5 / (2 * Avoid.ROWS);
+        IntUnaryOperator rowToY = row -> area.y + (int) (area.height * 0.25) + (int) ((2 * Avoid.ROWS - 2 * row - 1) * scaleY);
         
         var platformCenterY = rowToY.applyAsInt(avoider.row());
         var platformHalf = (int) scaleY;
-        var platformWidth = 14;
-        graphics.setColor(new Color(90, 200, 220));
-        graphics.fillRect(area.x + ((area.width - platformWidth) / 2) + 4, platformCenterY - platformHalf, platformWidth,
-                platformHalf * 2);
+        var platformWidth = 15;
+        for (var i = 0; i < Avoid.ROWS; i++) {
+            var cellY = rowToY.applyAsInt(i) - platformHalf;
+            var cellX = area.x + ((area.width - platformWidth) / 2) + 4;
+            graphics.setColor(new Color(235, 240, 250));
+            graphics.fillRect(cellX, cellY, platformWidth, platformHalf * 2);
+            graphics.setColor(new Color(70, 70, 90));
+            graphics.drawRect(cellX, cellY, platformWidth - 1, platformHalf * 2 - 1);
+        }
+        graphics.setColor(new Color(255, 255, 0));
+        graphics.fillRect(area.x + ((area.width - platformWidth) / 2)+6, platformCenterY - platformHalf, platformWidth-4, platformHalf * 2);
         
-        graphics.setColor(new Color(230, 90, 90));
+        graphics.setColor(new Color(0, 0, 0));
         for (Avoid.Missile m : avoider.missiles()) {
             int mx = area.x + (int) (m.x() * scaleX);
             int my = rowToY.applyAsInt(m.row());
-            graphics.fillOval(mx - 5, my - 3, 10, 6);
+            int l = 10;
+            int h = 6;
+            
+            int[] x_tab;
+            if(!m.goingRight())
+                 x_tab  = new int[] {mx, mx + l, mx + l};
+            else
+                x_tab  = new int[] {mx, mx - l, mx - l};
+            
+            int[] y_tab = new int[] {my, my + h, my - h};
+            graphics.fillPolygon(x_tab, y_tab, 3);
         }
     }
 }
