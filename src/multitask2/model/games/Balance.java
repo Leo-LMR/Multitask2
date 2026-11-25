@@ -4,7 +4,7 @@ import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.controller.Input;
 import multitask2.model.Game;
-
+import java.util.Random;
 /**
  * Mini-jeu d'équilibre : le joueur incline une planche et doit empêcher une
  * bille de sortir de ses limites.
@@ -23,9 +23,9 @@ public final class Balance implements Game {
   public static final double MAX_TILT_DEGREES = 35;
 
   /** Vitesse de variation de l'inclinaison, en degrés par seconde. */
-  private static final double TILT_SPEED_DEG_PER_SEC = 90;
+  private static final double TILT_SPEED_DEG_PER_SEC = 60;
   /** Accélération gravitationnelle de base utilisée par la simulation. */
-  private static final double GRAVITY = 55;
+  private static final double GRAVITY = 45;
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
   private static final double FRICTION = 0.995;
 
@@ -37,12 +37,13 @@ public final class Balance implements Game {
   private double tilt;
 
   /**
-   * Crée un jeu avec la bille au centre, immobile, et une planche horizontale.
+   * Crée un jeu avec la bille au centre, avec un tilt initiale aléatoire, et une planche horizontale.
    */
   public Balance() {
     position = 0;
     speed = 0;
-    tilt = 0;
+    var random = new Random();
+    tilt = random.nextBoolean() ? 0.5 * 1 : 0.5 * -1;
     super();
   }
 
@@ -77,9 +78,12 @@ public final class Balance implements Game {
    * @param input état des entrées clavier
    */
   private void readInput(double dt, Input input) {
-    var dir = (input.isKeyDown(Key.LEFT) ? -1 : 0) + (input.isKeyDown(Key.RIGHT) ? 1 : 0);
+    var dir = (input.isKeyDown(Key.LEFT) ? -1 : 0)+ (input.isKeyDown(Key.RIGHT) ? 1 : 0);
+
     if (dir != 0) {
-      tilt = Game.dontExceed(tilt + dir * TILT_SPEED_DEG_PER_SEC * dt, MAX_TILT_DEGREES);
+        tilt = Game.dontExceed(tilt + dir * TILT_SPEED_DEG_PER_SEC * dt,MAX_TILT_DEGREES);
+    } else {
+        adaptTiltToBall(dt);
     }
   }
 
@@ -98,6 +102,18 @@ public final class Balance implements Game {
     position += speed * dt;
   }
 
+  /**
+   * Adapte l'inclinaison de la barre en fonction de la vitesse de la balle, rajoute
+   * une sensation que la balle a un poids.
+   * 
+   * @param dt durée du pas de simulation, en secondes
+   */
+  private void adaptTiltToBall(double dt) {
+    var movement = speed * 0.1;
+    tilt += movement * dt;
+    tilt = Game.dontExceed(tilt, MAX_TILT_DEGREES);
+  }
+  
   /**
    * Limite la position de la bille aux bords de la piste et détermine si elle les
    * a franchis.
