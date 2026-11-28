@@ -10,6 +10,7 @@ import multitask2.model.Model;
 import multitask2.model.games.Balance;
 import multitask2.model.games.Avoid;
 import multitask2.view.GeneralView;
+import multitask2.view.MenuView;
 import multitask2.view.Viewers;
 import multitask2.view.games.AvoidView;
 import multitask2.view.games.BalanceView;
@@ -44,6 +45,19 @@ public final class Main {
         Application.run(GeneralView.BACKGROUND, Main::game);
     }
     
+    /*
+    public static void application (ApplicationContext context) {
+    	try {
+    		var menuView = new MenuView(context);
+    		var menuController = new MenuController (context, menuView);
+    		if (menuController.run()) {
+    			game(context);
+    		}
+    	} finally {
+    		context.dispose();
+    	}
+    }
+    */
     /**
      * Construit les composants de la partie et exécute le contrôleur jusqu'à la fin
      * du jeu. <br>
