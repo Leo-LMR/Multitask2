@@ -42,10 +42,12 @@ public final class Avoid implements Game {
      * @param x   position horizontale du missile dans les coordonnées du modèle
      * @param row indice de la rangée occupée par le missile
      * @param goingRight soit true ou false
+     * @param speed vitesse du missile
+     * @param hasPassed une variable bool pour savoir si le missile à passé le mur sans se faire touché
      */
     public record Missile(double x, int row, boolean goingRight, double speed, boolean hasPassed) {
         /**
-         * Crée un missile déplacé horizontalement en fonctione de la direction en conservant sa rangée.
+         * Crée un missile déplacé horizontalement en fonction de la direction en conservant sa rangée.
          *
          * @param dx déplacement horizontal à ajouter à la position courante
          * @return nouvelle valeur immuable représentant le missile déplacé
@@ -128,8 +130,12 @@ public final class Avoid implements Game {
     
     /**
      * Diminue le compte à rebours et fait apparaître un missile sur une rangée
-     * aléatoire lorsque celui-ci devient strictement négatif. L'intervalle diminue
-     * avec la difficulté, sans passer sous 0,45 seconde.
+     * aléatoire, venant de la gauche ou de la droite, lorsque le délai est écoulé
+     * et que la limite maximale de missiles simultanés n'est pas atteinte.
+     *
+     * L'intervalle d'apparition diminue avec la difficulté, avec un plancher
+     * fixé à 2,0 secondes. Chaque missile se voit attribuer une vitesse
+     * aléatoire propre, garantissant une difficulté variable.
      *
      * @param dt         durée du pas de simulation, en secondes
      * @param difficulty niveau de difficulté global
@@ -163,9 +169,9 @@ public final class Avoid implements Game {
     }
     
     /**
-     * Détecte si un missile a atteint le bord droit sur la rangée du joueur, puis
-     * retire les missiles sortis de l'aire de jeu lorsque cela ne met pas fin à la
-     * partie.
+     * Détecte si un missile a atteint le centre en focntion de si il vient à gauche ou à droite
+     * si le missile a depassé le centre on met la variable hasPassed à true et on enleve le missile
+     * quelques pixels plus loin.
      *
      * @return {@code false} si un missile a atteint le joueur ; {@code true} sinon
      */
