@@ -80,9 +80,12 @@ public final class GeneralView implements View {
     graphics.setColor(BACKGROUND);
     graphics.fillRect(0, 0, width, height);
     drawScore(graphics, model);
-
+    
     var slots = model.slots();
-    var n = slots.size();
+    var slotsActive = slots.stream()
+                           .filter(Slot::active)
+                           .toList();
+    var n = slotsActive.size();
     if (n > 0) {
       var cols = (int) Math.ceil(Math.sqrt(n));
       var rows = (int) Math.ceil((double) n / cols);
@@ -97,7 +100,7 @@ public final class GeneralView implements View {
         var x = PADDING + MARGIN + col * cellWidth;
         var y = HUD_HEIGHT + MARGIN + row * cellHeight;
         var bounds = new Rectangle(x, y, cellWidth - PADDING, cellHeight - PADDING);
-        drawSlot(graphics, slots.get(i), model, bounds);
+        drawSlot(graphics, slotsActive.get(i), model, bounds);
       }
     }
   }

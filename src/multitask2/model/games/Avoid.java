@@ -32,10 +32,6 @@ public final class Avoid implements Game {
     public static final int ROWS = 5;
     
     /**
-     * Vitesse de déplacement initiale d'un missile, en unités par seconde.
-     */
-    private static final double BASE_MISSILE_SPEED = 2;
-    /**
      * Intervalle initial entre deux apparitions de missiles, en secondes.
      */
     private static final double BASE_SPAWN_INTERVAL = 1.5;
@@ -46,20 +42,23 @@ public final class Avoid implements Game {
      * @param x   position horizontale du missile dans les coordonnées du modèle
      * @param row indice de la rangée occupée par le missile
      * @param goingRight soit true ou false
+     * @param speed vitesse du missile
+     * @param hasPassed une variable bool pour savoir si le missile à passé le mur sans se faire touché
      */
-    public record Missile(double x, int row, boolean goingRight) {
+    public record Missile(double x, int row, boolean goingRight, double speed, boolean hasPassed) {
         /**
-         * Crée un missile déplacé horizontalement en fonctione de la direction en conservant sa rangée.
+         * Crée un missile déplacé horizontalement en fonction de la direction en conservant sa rangée.
          *
          * @param dx déplacement horizontal à ajouter à la position courante
          * @return nouvelle valeur immuable représentant le missile déplacé
          */
         
         private Missile move(double dx){
+            var dt = dx * speed;
             if(goingRight)
-                return new Missile(x + dx, row, true);
+                return new Missile(x + dt, row, true, speed, hasPassed);
             else
-                return new Missile(x - dx, row, false);
+                return new Missile(x - dt, row, false, speed, hasPassed);
         }
     }
     
@@ -131,22 +130,28 @@ public final class Avoid implements Game {
     
     /**
      * Diminue le compte à rebours et fait apparaître un missile sur une rangée
-     * aléatoire lorsque celui-ci devient strictement négatif. L'intervalle diminue
-     * avec la difficulté, sans passer sous 0,45 seconde.
+     * aléatoire, venant de la gauche ou de la droite, lorsque le délai est écoulé
+     * et que la limite maximale de missiles simultanés n'est pas atteinte.
+     *
+     * L'intervalle d'apparition diminue avec la difficulté, avec un plancher
+     * fixé à 2,0 secondes. Chaque missile se voit attribuer une vitesse
+     * aléatoire propre, garantissant une difficulté variable.
      *
      * @param dt         durée du pas de simulation, en secondes
      * @param difficulty niveau de difficulté global
      */
     private void spawnMissiles(double dt, double difficulty) {
-        var spawnInterval = Math.max(0.45, BASE_SPAWN_INTERVAL - difficulty * 0.15);
-        var alterne = random.nextBoolean();
+        var spawnInterval = Math.max(2.0, BASE_SPAWN_INTERVAL - difficulty * 0.1);
         spawnTimer -= dt;
         
-        if (spawnTimer < 0) {
+        if (spawnTimer < 0 && missiles.size() < 6) {
+            var alterne = random.nextBoolean();
+            var randomSpeed = random.nextDouble(2,6) + 1;
+            
             if(alterne)
-                missiles.add(new Missile(0.0, random.nextInt(ROWS), true));
+                missiles.add(new Missile(0.0, random.nextInt(ROWS), true, randomSpeed, false));
             else
-                missiles.add(new Missile(WIDTH, random.nextInt(ROWS), false));
+                missiles.add(new Missile(WIDTH, random.nextInt(ROWS), false, randomSpeed, false));
             spawnTimer = spawnInterval;
         }
     }
@@ -159,26 +164,34 @@ public final class Avoid implements Game {
      * @param difficulty niveau de difficulté global
      */
     private void moveMissiles(double dt, double difficulty) {
-        var missileSpeed = BASE_MISSILE_SPEED + difficulty * 10;
-        missiles.replaceAll(m -> m.move(dt * missileSpeed));
+        var dt_fin = dt * (1 + difficulty * 0.1);
+        missiles.replaceAll(m -> m.move(dt_fin));
     }
     
     /**
-     * Détecte si un missile a atteint le bord droit sur la rangée du joueur, puis
-     * retire les missiles sortis de l'aire de jeu lorsque cela ne met pas fin à la
-     * partie.
+     * Détecte si un missile a atteint le centre en focntion de si il vient à gauche ou à droite
+     * si le missile a depassé le centre on met la variable hasPassed à true et on enleve le missile
+     * quelques pixels plus loin.
      *
      * @return {@code false} si un missile a atteint le joueur ; {@code true} sinon
      */
     private boolean checkBorder() {
-        if (missiles.stream().anyMatch(m -> m.x >= (WIDTH/2)-1 && m.row == row && m.goingRight)
+        if (missiles.stream().anyMatch(m -> m.x >= (WIDTH/2)-1 && m.row == row && m.goingRight && !m.hasPassed)
             ||
-            missiles.stream().anyMatch(m -> m.x <= (WIDTH/2)+2 && m.row == row && !m.goingRight)
+            missiles.stream().anyMatch(m -> m.x <= (WIDTH/2)+2 && m.row == row && !m.goingRight && !m.hasPassed)
            ) {
             return false;
         }
-        missiles.removeIf(m -> m.x >= (WIDTH/2)-1 && m.goingRight);
-        missiles.removeIf(m -> m.x <= (WIDTH/2)+2 && !m.goingRight);
+        
+        missiles.replaceAll(m -> {
+                if (((m.x >= (WIDTH/2)-1 && m.goingRight) || (m.x <= (WIDTH/2)+2) && !m.goingRight))
+                    return new Missile(m.x, m.row, m.goingRight ,m.speed, true);
+                return m;
+            });
+        
+        missiles.removeIf(m -> m.x >= (WIDTH/2)+5 && m.goingRight && m.hasPassed);
+        missiles.removeIf(m -> m.x <= (WIDTH/2)-4 && !m.goingRight && m.hasPassed);
+        
         return true;
     }
     

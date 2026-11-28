@@ -55,6 +55,17 @@ public final class Model {
     }
     
     /**
+     * JE SAIS APS POURQUOI SA FONCTIONNE PAS
+     * @return
+     
+    public List<Slot> activeSlot(){
+        return slots.stream()
+                    .filter(Slot::active)
+                    .toList();
+    }
+    */
+    
+    /**
      * Avance le temps de la partie et met à jour tous les mini-jeux qui sont
      * actifs.
      *
