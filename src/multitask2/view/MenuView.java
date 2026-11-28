@@ -30,11 +30,10 @@ public final class MenuView {
     width = screen.width(); // Ne peut pas les réutiliser dans le constructeur ??
     height = screen.height(); // Ne peut pas les réutiliser dans le constructeur ??
 
-    var x = (screen.width() - BUTTON_WIDTH) / 2;
-    var y = screen.height() / 2;
+    var x = (width - BUTTON_WIDTH) / 2;
+    var y = height / 2;
     startButton = new Rectangle (x, y - 80, BUTTON_WIDTH, BUTTON_HEIGHT);
     quitButton = new Rectangle (x, y + 20, BUTTON_WIDTH, BUTTON_HEIGHT);
-    super();
   }
   
   public void render () {

@@ -5,6 +5,7 @@ import java.util.function.Function;
 import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
 import multitask2.controller.Controller;
+import multitask2.controller.MenuController;
 import multitask2.model.Game;
 import multitask2.model.Model;
 import multitask2.model.games.Balance;
@@ -20,9 +21,9 @@ import multitask2.view.games.GameView;
  * Point d'entrée de l'application de mini-jeux multitâches.
  *
  * <p>
- * Cette classe crée l'interface graphique, le modèle partagé par les mini-jeux
- * et le contrôleur qui orchestre les mises à jour et le rendu. Elle enregistre
- * les mini-jeux avec leur vue respective.
+ * Cette classe crée l'interface graphique, le modèle partagé par les mini-jeux,
+ * le menu du jeu et le contrôleur qui orchestre les mises à jour et le rendu. 
+ * Elle enregistre les mini-jeux avec leur vue respective.
  * </p>
  */
 public final class Main {
@@ -42,22 +43,21 @@ public final class Main {
      *             actuellement
      */
     public static void main(String[] args) {
-        Application.run(GeneralView.BACKGROUND, Main::game);
+        Application.run(GeneralView.BACKGROUND, Main::menu);
     }
     
-    /*
-    public static void application (ApplicationContext context) {
-    	try {
-    		var menuView = new MenuView(context);
-    		var menuController = new MenuController (context, menuView);
-    		if (menuController.run()) {
-    			game(context);
-    		}
-    	} finally {
-    		context.dispose();
+    public static void menu (ApplicationContext context) {
+      try {
+    	var menuView = new MenuView(context);
+    	var menuController = new MenuController(context, menuView);
+    	if (menuController.run()) {
+    	  game(context);
     	}
+      } finally {
+    	context.dispose();
+      }
     }
-    */
+
     /**
      * Construit les composants de la partie et exécute le contrôleur jusqu'à la fin
      * du jeu. <br>
@@ -74,12 +74,14 @@ public final class Main {
         
         var view = new GeneralView(context, viewers);
         var controller = new Controller(model, view, context);
-        
+        controller.run();
+        /*
         try {
             controller.run();
         } finally {
             context.dispose();
         }
+        */
     }
     
     /**
