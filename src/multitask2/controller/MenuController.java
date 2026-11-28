@@ -23,6 +23,14 @@ public final class MenuController {
   /** Indique si l'on dois commencer les jeux ou pas (donc rester sur le menu ou pas). */
   private boolean startGame;
   
+  
+  /**
+   * Crée un contrôleur associé à la vue du menu et au contexte graphique
+   * fournis.
+   *
+   * @param menuView  vue du menu à redessiner à chaque image
+   * @param context   contexte dans lequel les événements clavier sont récupérés
+   */
   public MenuController (ApplicationContext context, MenuView menuView) {
     this.context = Objects.requireNonNull(context);
     this.menuView = Objects.requireNonNull(menuView);
@@ -31,6 +39,17 @@ public final class MenuController {
     startGame = false;
     super();
   }
+  /**
+   * Exécute la boucle principale jusqu'à ce que le modèle signale la fin de la
+   * partie ou que l'attente entre deux images soit interrompue.
+   *
+   * <p>
+   * À chaque itération, cette méthode calcule le temps écoulé depuis l'image
+   * précédente, plafonne ce pas à {@link #MAX_DT}, traite les événements, avance
+   * l'état temporel de l'entrée, dessine l'image puis attend si nécessaire pour 
+   * approcher la fréquence cible définie par {@link #TARGET_DT}.
+   * </p>
+   */
   public boolean run() {
 	running = true;
 	while (running) {
@@ -66,7 +85,12 @@ public final class MenuController {
       };
     }
   }
-
+  
+  /**
+   * Convertit un événement clavier en mise à jour de l'état des touches.
+   *
+   * @param event événement clavier à interpréter
+   */
   private void handleKey(KeyboardEvent event) {
     var menuKey = event.key();
     switch (event.action()) {
@@ -75,6 +99,14 @@ public final class MenuController {
     }
   }
   
+  
+  /**
+   * S'occupe des évenements souris pour savoir si l'on a cliquer sur les
+   * boutons start ou quitter (ou aucun des deux), et modifies les champs 
+   * en conséquences
+   * 
+   * @param event événement clavier à interpréter
+   */
   private void handlePointer(PointerEvent event) {
     if (event.action() != PointerEvent.Action.POINTER_DOWN) {
         return;
@@ -86,6 +118,11 @@ public final class MenuController {
     }
   }
   
+  /**
+   * Update les champs startGame et running selon les actions effectuées
+   * (dans le cas de l'utilisation du clavier uniquement)
+   * => Remplace running = model.update(dt, input) dans Controller.java;
+   */
   private void handleInput() {
     if (input.isKeyJustPressed(KeyboardEvent.Key.S) || input.isKeyJustPressed(KeyboardEvent.Key.SPACE)) {
         startGame = true;
@@ -96,6 +133,13 @@ public final class MenuController {
     }
   }
   
+  /**
+   * Attend la fin de l'intervalle cible d'une image si le traitement courant
+   * s'est terminé assez tôt.
+   *
+   * @param lastTime instant de référence de l'image courante, mesuré par
+   *                 {@link System#nanoTime()}
+   */
   private void sleepUntilNextFrame(long lastTime) {
     var elapsedTime = (System.nanoTime() - lastTime) / 1_000_000;
     var sleepTime = (long) (TARGET_DT * 1000) - elapsedTime;
