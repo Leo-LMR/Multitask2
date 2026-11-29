@@ -72,7 +72,7 @@ public final class Main {
         var model = new Model();
         var viewers = new Viewers();
         addGame(model, viewers, new Balance(), 0, BalanceView::new);
-        //addGame(model, viewers, new Avoid(), 0, AvoidView::new);
+        addGame(model, viewers, new Avoid(), 0, AvoidView::new);
         addGame(model, viewers, new Jump(), 0, JumpView::new);
         
         var view = new GeneralView(context, viewers);
