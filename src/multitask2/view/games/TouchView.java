@@ -27,12 +27,12 @@ public final class TouchView implements GameView {
 
     drawTargets(graphics, area);
     graphics.setColor(PLAYER_COLOR);
-    graphics.fill(toPixels(area, touch.playerX(), touch.playerY(), Touch.PLAYER_SIZE));
+    graphics.fill(toPixels(area, touch.playerX(), touch.playerY(), Touch.playerSize()));
   }
 
   private void drawTargets(Graphics2D graphics, Rectangle board) {
     for (var target : touch.targets()) {
-      var bounds = toPixels(board, target.x(), target.y(), Touch.TARGET_SIZE);
+      var bounds = toPixels(board, target.x(), target.y(), Touch.targetSize());
       graphics.setColor(TARGET_COLOR);
       graphics.setStroke(new BasicStroke(2));
       graphics.draw(bounds);
