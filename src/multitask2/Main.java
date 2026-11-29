@@ -50,10 +50,12 @@ public final class Main {
     
     public static void menu(ApplicationContext context) {
         try {
-            var menuView = new MenuView(context);
-            var menuController = new MenuController(context, menuView);
-            
-            while (menuController.run()) {
+            while (true) {
+                var menuView = new MenuView(context);
+                var menuController = new MenuController(context, menuView);
+                if (!menuController.run()) {
+                    break;
+                }
                 game(context);
             }
         } finally {
@@ -74,6 +76,8 @@ public final class Main {
         while (replay) {
             var model = new Model();
             var viewers = new Viewers();
+            addGame(model, viewers, new Balance(), 0, BalanceView::new);
+            addGame(model, viewers, new Touch(), 0, TouchView::new);
             addGame(model, viewers, new Jump(), 0, JumpView::new);
             
             var view = new GeneralView(context, viewers);
