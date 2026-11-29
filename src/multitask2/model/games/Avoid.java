@@ -25,11 +25,14 @@ public final class Avoid implements Game {
     /**
      * Abscisse du bord droit de l'aire de jeu dans les coordonnées du modèle.
      */
-    public static final double WIDTH = 50;
+    private static final double WIDTH = 50;
     /**
      * Nombre de rangées disponibles pour le joueur et les missiles.
      */
-    public static final int ROWS = 5;
+    private static final int ROWS = 5;
+    
+    public static double width() { return WIDTH; }
+    public static int rows() { return ROWS; }
     
     /**
      * Intervalle initial entre deux apparitions de missiles, en secondes.
@@ -132,7 +135,6 @@ public final class Avoid implements Game {
      * Diminue le compte à rebours et fait apparaître un missile sur une rangée
      * aléatoire, venant de la gauche ou de la droite, lorsque le délai est écoulé
      * et que la limite maximale de missiles simultanés n'est pas atteinte.
-     *
      * L'intervalle d'apparition diminue avec la difficulté, avec un plancher
      * fixé à 2,0 secondes. Chaque missile se voit attribuer une vitesse
      * aléatoire propre, garantissant une difficulté variable.

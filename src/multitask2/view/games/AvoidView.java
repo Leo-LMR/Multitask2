@@ -45,14 +45,14 @@ public final class AvoidView implements GameView {
     public void render(Graphics2D graphics, Rectangle area) {
         GameView.checkInput(graphics, avoider, area);
         
-        var scaleX = area.width / Avoid.WIDTH;
-        var scaleY = area.height * 0.5 / (2 * Avoid.ROWS);
-        IntUnaryOperator rowToY = row -> area.y + (int) (area.height * 0.25) + (int) ((2 * Avoid.ROWS - 2 * row - 1) * scaleY);
+        var scaleX = area.width / Avoid.width();
+        var scaleY = area.height * 0.5 / (2 * Avoid.rows());
+        IntUnaryOperator rowToY = row -> area.y + (int) (area.height * 0.25) + (int) ((2 * Avoid.rows() - 2 * row - 1) * scaleY);
         
         var platformCenterY = rowToY.applyAsInt(avoider.row());
         var platformHalf = (int) scaleY;
         var platformWidth = 15;
-        for (var i = 0; i < Avoid.ROWS; i++) {
+        for (var i = 0; i < Avoid.rows(); i++) {
             var cellY = rowToY.applyAsInt(i) - platformHalf;
             var cellX = area.x + ((area.width - platformWidth) / 2) + 4;
             graphics.setColor(new Color(235, 240, 250));
