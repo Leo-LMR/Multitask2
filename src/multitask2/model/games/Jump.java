@@ -8,16 +8,19 @@ public class Jump implements Game{
     private static final double width = 50;
     private static final double height = 25;
     private static final double speedScroll = 10;
-    private static final double distanceBetweenEachHole = 75;
-    private static final double taille_hole = 20;
-    private static final double gravity = 10;
+    private static final double distanceBetweenEachHole = 50;
+    private static final double taille_hole = 8;
+    private static final double gravity = 20;
     private static final double y_bar = height - (height/4);
     private static final double forceJump = 15.0;
+    private static final double positionJoueur = 15;
     
     public static double width() { return width; }
     public static double height() { return height; }
+    public static double y_bar() { return y_bar; }
+    public static double positionJoueur() { return positionJoueur; }
     
-    public record Hole(double x_debut, double x_fin){
+    private record Hole(double x_debut, double x_fin){
         private Hole moveHole(double dt, double diff){
             double dx = dt * (speedScroll + diff * 0.2);
             return new Hole(x_debut - dx, x_fin - dx);
@@ -27,7 +30,7 @@ public class Jump implements Game{
         }
     }
     
-    public record Joueur(double x, double y, boolean isOnGround, double velocityY){
+    private record Joueur(double x, double y, boolean isOnGround, double velocityY){
         private Joueur velocityUpdate(){
             return new Joueur(x, y, false, forceJump);
         }
@@ -51,7 +54,7 @@ public class Jump implements Game{
     private Joueur joueur;
     
     public Jump(){
-        joueur = new Joueur(30, y_bar, true, 0);
+        joueur = new Joueur(positionJoueur, y_bar, true, 0);
         hole = new Hole(distanceBetweenEachHole, distanceBetweenEachHole+taille_hole);
     }
     
@@ -77,5 +80,17 @@ public class Jump implements Game{
         if(hole.x_fin <= 0)
             hole = hole.replaceHole();
         return true;
+    }
+    
+    public double getJoueurY() {
+        return joueur.y;
+    }
+    
+    public double getHoleXDebut(){
+        return hole.x_debut;
+    }
+    
+    public double getHoleXFin(){
+        return hole.x_fin;
     }
 }
