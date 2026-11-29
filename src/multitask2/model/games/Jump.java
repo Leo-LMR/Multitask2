@@ -9,11 +9,11 @@ public class Jump implements Game{
     private static final double height = 25;
     private static final double speedScroll = 10;
     private static final double distanceBetweenEachHole = 75;
-    private static final double taille_hole = 20;
+    private static final double taille_hole = 10;
     private static final double gravity = 20;
     private static final double y_bar = height - (height/4);
     private static final double forceJump = 15.0;
-    private static final double positionJoueur = 30;
+    private static final double positionJoueur = 15;
     
     public static double width() { return width; }
     public static double height() { return height; }

@@ -5,17 +5,19 @@ import java.util.function.Function;
 import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
 import multitask2.controller.Controller;
+import multitask2.controller.EndController;
 import multitask2.controller.MenuController;
 import multitask2.model.Game;
 import multitask2.model.Model;
 import multitask2.model.games.Balance;
 import multitask2.model.games.Avoid;
+import multitask2.model.games.Jump;
+import multitask2.model.games.Touch;
+import multitask2.view.EndView;
 import multitask2.view.GeneralView;
 import multitask2.view.MenuView;
 import multitask2.view.Viewers;
-import multitask2.view.games.AvoidView;
-import multitask2.view.games.BalanceView;
-import multitask2.view.games.GameView;
+import multitask2.view.games.*;
 
 /**
  * Point d'entrée de l'application de mini-jeux multitâches.
@@ -46,16 +48,17 @@ public final class Main {
         Application.run(GeneralView.BACKGROUND, Main::menu);
     }
     
-    public static void menu (ApplicationContext context) {
-      try {
-    	var menuView = new MenuView(context);
-    	var menuController = new MenuController(context, menuView);
-    	if (menuController.run()) {
-    	  game(context);
-    	}
-      } finally {
-    	context.dispose();
-      }
+    public static void menu(ApplicationContext context) {
+        try {
+            var menuView = new MenuView(context);
+            var menuController = new MenuController(context, menuView);
+            
+            while (menuController.run()) {
+                game(context);
+            }
+        } finally {
+            context.dispose();
+        }
     }
 
     /**
@@ -67,21 +70,20 @@ public final class Main {
      * @param context contexte graphique fourni par la bibliothèque Zen
      */
     private static void game(ApplicationContext context) {
-        var model = new Model();
-        var viewers = new Viewers();
-        //addGame(model, viewers, new Balance(), 0, BalanceView::new);
-        addGame(model, viewers, new Avoid(), 0, AvoidView::new);
-        
-        var view = new GeneralView(context, viewers);
-        var controller = new Controller(model, view, context);
-        controller.run();
-        /*
-        try {
+        var replay = true;
+        while (replay) {
+            var model = new Model();
+            var viewers = new Viewers();
+            addGame(model, viewers, new Jump(), 0, JumpView::new);
+            
+            var view = new GeneralView(context, viewers);
+            var controller = new Controller(model, view, context);
             controller.run();
-        } finally {
-            context.dispose();
+            
+            var endView = new EndView(context, model.time());
+            var endController = new EndController(context, endView);
+            replay = endController.run() == EndController.Choice.REPLAY;
         }
-        */
     }
     
     /**

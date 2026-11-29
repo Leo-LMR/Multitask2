@@ -17,8 +17,6 @@ public class JumpView implements GameView{
     public void render(Graphics2D graphics, Rectangle area) {
         GameView.checkInput(graphics, jumper, area);
         
-        graphics.setClip(area);
-        
         var scaleX = area.width / Jump.width();
         var scaleY = area.height / Jump.height();
         
