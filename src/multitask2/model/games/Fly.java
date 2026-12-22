@@ -13,9 +13,8 @@ import multitask2.model.Game;
 public final class Fly implements Game {
   private static final double POSITION_JOUEUR = 0.15;
   private static final double TAILLE_JOUEUR = 0.04;
-  private static final double VITESSE_JOUEUR = 0.6;
-  private static final double GRAVITE = 1.5;
-  private static final double POUSSEE = 3.5;
+  private static final double GRAVITE = 0.5;
+  private static final double POUSSEE = 1.0;
 
   private static final double LARGEUR_ROD = 0.02;
   private static final double VITESSE_RODS = 0.4;
@@ -37,7 +36,13 @@ public final class Fly implements Game {
 	  var acceleration = GRAVITE - (thrust ? POUSSEE : 0);
 	  var vitesse = vitesseY + acceleration * dt;
 	  var position = y + vitesse * dt;
-	  position = Math.max(0, Math.min(1 - TAILLE_JOUEUR, position));
+	  if (position >= 1 - TAILLE_JOUEUR) {
+        position = 1 - TAILLE_JOUEUR;
+        vitesse = 0;
+      } else if (position <= 0) {
+        position = 0;
+        vitesse = 0;
+      }
 	  return new Joueur(position, vitesse);
 	}
   }
@@ -46,7 +51,7 @@ public final class Fly implements Game {
   private final List<Rod> rods;
   private final Random random;
   private double tempsAvantProchaineRod;
-  /** Largeur du terrain, en hauteurs (donc le ratio largeur / hauteur). */
+  // Largeur du terrain, en hauteurs (donc le ratio largeur / hauteur).
   private double largeurTerrain;
   private boolean versLeHaut;
 

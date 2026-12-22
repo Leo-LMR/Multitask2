@@ -1,10 +1,6 @@
 package multitask2.view.games;
 
-import java.awt.BasicStroke;
-import java.awt.Color;
-import java.awt.Font;
-import java.awt.Graphics2D;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.util.Objects;
 
 import multitask2.model.games.Touch;
