@@ -33,11 +33,11 @@ public final class Fly implements Game {
   private record Joueur(double y) {
     private Joueur monte(double dt) {
       var dy = dt * VITESSE_JOUEUR;
-      return new Joueur(y - dy);
+      return new Joueur(Math.max(0, y - dy));
     }
     private Joueur descend(double dt) {
       var dy = dt * VITESSE_JOUEUR;
-      return new Joueur(y + dy);
+      return new Joueur(Math.min(1 - TAILLE_JOUEUR, y + dy));
     }
   }
   
@@ -61,7 +61,27 @@ public final class Fly implements Game {
     Game.checkInput(dt, input, difficulty);
     
     readInput(input, dt);
+    rods.replaceAll(rod -> rod.move(dt));
+    rods.removeIf(rod -> rod.x() + LARGEUR_ROD < 0);
+    spawnRod(dt, difficulty);
     return true;
+  }
+  
+  private void spawnRod(double dt, double difficulty) {
+    tempsAvantProchaineRod -= dt;
+    if (tempsAvantProchaineRod <= 0) {
+      var yHaut = random.nextDouble(0, 1 - LONGUEUR_ROD);
+      rods.add(new Rod(largeurTerrain, yHaut, yHaut + LONGUEUR_ROD));
+      tempsAvantProchaineRod = delayBetweenRods(difficulty);
+    }
+  }
+  
+  /** Appelée par la vue à chaque image. */
+  public void setAspectRatio(double ratio) {
+    if (ratio <= 0) {
+      throw new IllegalArgumentException("The ratio must be positive.");
+    }
+    largeurTerrain = ratio;
   }
   
   private void readInput(Input input, double dt) {
@@ -70,6 +90,10 @@ public final class Fly implements Game {
     } else {
       joueur = joueur.descend(dt);
     }
+  }
+  
+  private static double delayBetweenRods(double difficulty) {
+    return Math.max(DELAI_MINIMAL, DELAI_INITIAL - difficulty * REDUCTION_DELAI);
   }
 }
 
