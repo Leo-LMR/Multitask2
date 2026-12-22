@@ -14,6 +14,8 @@ public final class Fly implements Game {
   private static final double POSITION_JOUEUR = 0.15;
   private static final double TAILLE_JOUEUR = 0.04;
   private static final double VITESSE_JOUEUR = 0.6;
+  private static final double GRAVITE = 1.5;
+  private static final double POUSSEE = 3.5;
 
   private static final double LARGEUR_ROD = 0.02;
   private static final double VITESSE_RODS = 0.4;
@@ -30,15 +32,14 @@ public final class Fly implements Game {
     }
   }
 
-  private record Joueur(double y) {
-    private Joueur monte(double dt) {
-      var dy = dt * VITESSE_JOUEUR;
-      return new Joueur(Math.max(0, y - dy));
-    }
-    private Joueur descend(double dt) {
-      var dy = dt * VITESSE_JOUEUR;
-      return new Joueur(Math.min(1 - TAILLE_JOUEUR, y + dy));
-    }
+  private record Joueur(double y, double vitesseY) {
+    private Joueur move(double dt, boolean thrust) {
+	  var acceleration = GRAVITE - (thrust ? POUSSEE : 0);
+	  var vitesse = vitesseY + acceleration * dt;
+	  var position = y + vitesse * dt;
+	  position = Math.max(0, Math.min(1 - TAILLE_JOUEUR, position));
+	  return new Joueur(position, vitesse);
+	}
   }
   
   private Joueur joueur;
@@ -50,7 +51,7 @@ public final class Fly implements Game {
   private boolean versLeHaut;
 
   public Fly() {
-    joueur = new Joueur(0);
+    joueur = new Joueur(0.5, 0);
     rods = new ArrayList<>();
     random = new Random();
     tempsAvantProchaineRod = 1;
@@ -93,11 +94,7 @@ public final class Fly implements Game {
   
   private void readInput(Input input, double dt) {
 	versLeHaut = input.isKeyDown(Key.SPACE);
-    if (versLeHaut) {
-      joueur = joueur.monte(dt);
-    } else {
-      joueur = joueur.descend(dt);
-    }
+    joueur = joueur.move(dt, versLeHaut);
   }
   
   private static double delayBetweenRods(double difficulty) {
