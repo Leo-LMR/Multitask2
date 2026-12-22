@@ -64,13 +64,18 @@ public final class Fly implements Game {
     rods.replaceAll(rod -> rod.move(dt));
     rods.removeIf(rod -> rod.x() + LARGEUR_ROD < 0);
     spawnRod(dt, difficulty);
-    return true;
+    return rods.stream()
+    		   .noneMatch(this::touche);
   }
   
   private void spawnRod(double dt, double difficulty) {
     tempsAvantProchaineRod -= dt;
     if (tempsAvantProchaineRod <= 0) {
-      var yHaut = random.nextDouble(0, 1 - LONGUEUR_ROD);
+      var yHaut = switch (random.nextInt(3)) {
+        case 0 -> 0;
+        case 1 -> 1 - LONGUEUR_ROD;
+        default -> random.nextDouble(0, 1 - LONGUEUR_ROD);
+      }; // Pour éviter de gagner trop facilement en se collant en bas ou en haut :)
       rods.add(new Rod(largeurTerrain, yHaut, yHaut + LONGUEUR_ROD));
       tempsAvantProchaineRod = delayBetweenRods(difficulty);
     }
@@ -95,6 +100,20 @@ public final class Fly implements Game {
   private static double delayBetweenRods(double difficulty) {
     return Math.max(DELAI_MINIMAL, DELAI_INITIAL - difficulty * REDUCTION_DELAI);
   }
+  
+  private boolean touche(Rod rod) {
+    var chevauchementX = rod.x() < POSITION_JOUEUR + TAILLE_JOUEUR && POSITION_JOUEUR < rod.x() + LARGEUR_ROD;
+    var chevauchementY = joueur.y() < rod.yBas() && rod.yHaut() < joueur.y() + TAILLE_JOUEUR;
+    return chevauchementX && chevauchementY;
+  }
+  
+  //Accesseurs pour la vue
+  public double joueurY() { return joueur.y(); }
+  public static double joueurX() { return POSITION_JOUEUR; }
+  public static double tailleJoueur() { return TAILLE_JOUEUR; }
+  public static double largeurRod() { return LARGEUR_ROD; }
+  public double largeurTerrain() { return largeurTerrain; }
+  public List<Rod> rods() { return Collections.unmodifiableList(rods); }
 }
 
 
