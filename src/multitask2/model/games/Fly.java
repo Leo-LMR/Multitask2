@@ -47,6 +47,7 @@ public final class Fly implements Game {
   private double tempsAvantProchaineRod;
   /** Largeur du terrain, en hauteurs (donc le ratio largeur / hauteur). */
   private double largeurTerrain;
+  private boolean versLeHaut;
 
   public Fly() {
     joueur = new Joueur(0);
@@ -54,6 +55,7 @@ public final class Fly implements Game {
     random = new Random();
     tempsAvantProchaineRod = 1;
     largeurTerrain = 1;
+    versLeHaut = false;
   }
   
   @Override
@@ -90,7 +92,8 @@ public final class Fly implements Game {
   }
   
   private void readInput(Input input, double dt) {
-    if (input.isKeyDown(Key.SPACE)) {
+	versLeHaut = input.isKeyDown(Key.SPACE);
+    if (versLeHaut) {
       joueur = joueur.monte(dt);
     } else {
       joueur = joueur.descend(dt);
@@ -114,6 +117,7 @@ public final class Fly implements Game {
   public static double largeurRod() { return LARGEUR_ROD; }
   public double largeurTerrain() { return largeurTerrain; }
   public List<Rod> rods() { return Collections.unmodifiableList(rods); }
+  public boolean versLeHaut() { return versLeHaut; }
 }
 
 
