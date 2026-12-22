@@ -40,14 +40,37 @@ public final class Fly implements Game {
       return new Joueur(y + dy);
     }
   }
+  
+  private Joueur joueur;
+  private final List<Rod> rods;
+  private final Random random;
+  private double tempsAvantProchaineRod;
+  /** Largeur du terrain, en hauteurs (donc le ratio largeur / hauteur). */
+  private double largeurTerrain;
 
+  public Fly() {
+    joueur = new Joueur(0);
+    rods = new ArrayList<>();
+    random = new Random();
+    tempsAvantProchaineRod = 1;
+    largeurTerrain = 1;
+  }
+  
   @Override
   public boolean update(double dt, Input input, double difficulty) {
     Game.checkInput(dt, input, difficulty);
-    // TODO
+    
+    readInput(input, dt);
     return true;
   }
-
+  
+  private void readInput(Input input, double dt) {
+    if (input.isKeyDown(Key.SPACE)) {
+      joueur = joueur.monte(dt);
+    } else {
+      joueur = joueur.descend(dt);
+    }
+  }
 }
 
 
