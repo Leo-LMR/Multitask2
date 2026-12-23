@@ -8,11 +8,11 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-public class Circle {
-    private static final double OPENING = 15;
-    private static final double RADIUS = 25;
+public class Circle implements Game{
+    private static final double largeur_trou = 50;
+    private static final double radius = 20;
     private double border_1 = 0;
-    private double border_2 = 15;
+    private double border_2 = largeur_trou;
     
     private double spawnTimer;
     private final Random random;
@@ -32,11 +32,11 @@ public class Circle {
     }
     
     private double moveBorderRight(double angle){
-        return (1+angle) % 360;
+        return (5+angle) % 360;
     }
     
     private double moveBorderLeft(double angle){
-        return ((angle-1)+360) % 360;
+        return ((angle-5)+360) % 360;
     }
     
     private void readInput(Input input){
@@ -56,7 +56,7 @@ public class Circle {
         spawnTimer -= dt;
         
         if (spawnTimer <= 0 && missiles.size() < 3) {
-            var speed = random.nextDouble(2, 6) + 1;
+            var speed = random.nextDouble(10, 15) + 1;
             var angle = random.nextDouble(0, 360);
             
             missiles.add(new Missile(angle, 100, speed, false));
@@ -77,11 +77,11 @@ public class Circle {
     }
     
     private boolean checkBorder(){
-        if(missiles.stream().anyMatch(m -> !m.hasPassed && m.distance <= RADIUS && !isInOpening(m.angle)))
+        if(missiles.stream().anyMatch(m -> !m.hasPassed && m.distance <= radius && !isInOpening(m.angle)))
             return false;
         
         missiles.replaceAll(m -> {
-            if(m.distance <= RADIUS && !m.hasPassed)
+            if(m.distance <= radius && !m.hasPassed)
                 return new Missile(m.angle, m.distance, m.speed, true);
             return m;
         });
@@ -99,4 +99,21 @@ public class Circle {
         moveMissiles(dt, difficulty);
         return checkBorder();
     }
+    
+    public double border1(){
+        return border_1;
+    }
+    
+    public List<Missile> missiles(){
+        return List.copyOf(missiles);
+    }
+    
+    public double largeur_trou(){
+        return largeur_trou;
+    }
+    
+    public double radius(){
+        return radius;
+    }
+    
 }
