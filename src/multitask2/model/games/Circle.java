@@ -82,6 +82,17 @@ public class Circle {
     }
     
     private boolean checkBorder(){
-        if(missiles.stream().anyMatch(m -> Math.atan2(m.x, m.y) < border_1 && ))
+        if(missiles.stream().anyMatch((m -> (Math.atan2(m.x, m.y) <= border_1 && Math.atan2(m.x, m.y) >= border_2) && (m.x == 25 || m.y == 25))))
+            return false;
+        
+        missiles.replaceAll(m -> {
+            if(m.x <= 24 || m.y <= 24)
+                return new Missile(m.x, m.y, m.speed, false);
+            return m;
+        });
+        
+        missiles.removeIf(m -> m.x == 0 && m.y == 0);
+        
+        return true;
     }
 }
