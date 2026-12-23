@@ -9,6 +9,8 @@ import java.util.List;
 import java.util.Random;
 
 public class Circle {
+    private static final double OPENING = 15;
+    private static final double RADIUS = 25;
     private double border_1 = 0;
     private double border_2 = 15;
     
@@ -51,7 +53,7 @@ public class Circle {
     private void spawnMissiles(double dt, double difficulty){
         double BASE_SPAWN_INTERVAL = 1.5;
         var spawnInterval = Math.max(0.5, BASE_SPAWN_INTERVAL - difficulty * 0.1);
-        spawnTimer =- dt;
+        spawnTimer -= dt;
         
         if (spawnTimer <= 0 && missiles.size() < 3) {
             var speed = random.nextDouble(2, 6) + 1;
@@ -68,17 +70,23 @@ public class Circle {
         missiles.replaceAll(m -> m.move(dt_fin));
     }
     
+    private boolean isInOpening(double angle){
+        if(border_1 <= border_2)
+            return angle >= border_1 && angle <= border_2;
+        return angle >= border_1 || angle <= border_2;
+    }
+    
     private boolean checkBorder(){
-        if(missiles.stream().anyMatch((m -> (Math.atan2(m.x, m.y) <= border_1 && Math.atan2(m.x, m.y) >= border_2) && (m.x == 25 || m.y == 25))))
+        if(missiles.stream().anyMatch(m -> !m.hasPassed && m.distance <= RADIUS && !isInOpening(m.angle)))
             return false;
         
         missiles.replaceAll(m -> {
-            if(m.x <= 24 || m.y <= 24)
-                return new Missile(m.x, m.y, m.speed, false);
+            if(m.distance <= RADIUS && !m.hasPassed)
+                return new Missile(m.angle, m.distance, m.speed, true);
             return m;
         });
         
-        missiles.removeIf(m -> m.x == 0 && m.y == 0);
+        missiles.removeIf(m -> m.distance <= 3);
         
         return true;
     }
