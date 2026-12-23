@@ -54,4 +54,8 @@ public class Circle {
         }
     }
     
+    private void moveMissiles(double dt, double difficulty){
+        var dt_fin = dt * (1 - difficulty * 0.1);
+        missiles.replaceAll(m -> m.move(dt_fin));
+    }
 }
