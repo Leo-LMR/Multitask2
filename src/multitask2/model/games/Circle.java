@@ -1,5 +1,6 @@
 package multitask2.model.games;
 
+import com.github.forax.zen.KeyboardEvent;
 import multitask2.controller.Input;
 import multitask2.model.Game;
 
@@ -31,6 +32,29 @@ public class Circle {
         }
     }
     
+    public record Point(double angle){
+        Point moveBorderRight(){
+            return new Point((1+angle) % 360);
+        }
+        Point moveBorderLeft(){
+            return new Point(((angle-1)+360) % 360);
+        }
+    }
+    
+    private Point border_1 = new Point(0);
+    private Point border_2 = new Point(15);
+    
+    private void readInput(Input input){
+        if(input.isKeyDown(KeyboardEvent.Key.A)){
+            border_1 = border_1.moveBorderLeft();
+            border_2 = border_2.moveBorderLeft();
+        }
+        if(input.isKeyDown(KeyboardEvent.Key.E)){
+            border_1 = border_1.moveBorderRight();
+            border_2 = border_2.moveBorderRight();
+        }
+    }
+    
     private void spawnMissiles(double dt, double difficulty){
         var spawnInterval = Math.max(2.0, BASE_SPAWN_INTERVAL - difficulty * 0.1);
         spawnTimer =- dt;
@@ -57,5 +81,9 @@ public class Circle {
     private void moveMissiles(double dt, double difficulty){
         var dt_fin = dt * (1 - difficulty * 0.1);
         missiles.replaceAll(m -> m.move(dt_fin));
+    }
+    
+    private boolean checkBorder(){
+    
     }
 }
