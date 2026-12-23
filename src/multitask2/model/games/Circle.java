@@ -12,7 +12,9 @@ public class Circle {
     private final double center = 0;
     private final double radius = 25;
     private final double border = 100;
-    private static final double BASE_SPAWN_INTERVAL = 1.5;
+    private final double BASE_SPAWN_INTERVAL = 1.5;
+    private double border_1 = 0;
+    private double border_2 = 15;
     
     private double spawnTimer;
     private final Random random;
@@ -32,26 +34,22 @@ public class Circle {
         }
     }
     
-    public record Point(double angle){
-        Point moveBorderRight(){
-            return new Point((1+angle) % 360);
-        }
-        Point moveBorderLeft(){
-            return new Point(((angle-1)+360) % 360);
-        }
+    private double moveBorderRight(double angle){
+        return (1+angle) % 360;
     }
     
-    private Point border_1 = new Point(0);
-    private Point border_2 = new Point(15);
+    private double moveBorderLeft(double angle){
+        return ((angle-1)+360) % 360;
+    }
     
     private void readInput(Input input){
         if(input.isKeyDown(KeyboardEvent.Key.A)){
-            border_1 = border_1.moveBorderLeft();
-            border_2 = border_2.moveBorderLeft();
+            border_1 = moveBorderLeft(border_1);
+            border_2 = moveBorderLeft(border_2);
         }
         if(input.isKeyDown(KeyboardEvent.Key.E)){
-            border_1 = border_1.moveBorderRight();
-            border_2 = border_2.moveBorderRight();
+            border_1 = moveBorderRight(border_1);
+            border_2 = moveBorderRight(border_2);
         }
     }
     
@@ -84,6 +82,6 @@ public class Circle {
     }
     
     private boolean checkBorder(){
-    
+        if(missiles.stream().anyMatch(m -> Math.atan2(m.x, m.y) < border_1 && ))
     }
 }
