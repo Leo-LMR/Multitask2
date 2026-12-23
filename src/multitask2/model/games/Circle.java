@@ -9,10 +9,6 @@ import java.util.List;
 import java.util.Random;
 
 public class Circle {
-    private final double center = 0;
-    private final double radius = 25;
-    private final double border = 100;
-    private final double BASE_SPAWN_INTERVAL = 1.5;
     private double border_1 = 0;
     private double border_2 = 15;
     
@@ -27,10 +23,9 @@ public class Circle {
         super();
     }
     
-    public record Missile(double x, double y, double speed, boolean hasPassed){
-        Missile move(double dx){
-            double dt = dx * speed;
-            return new Missile(x + dt, y + dt, speed, hasPassed);
+    public record Missile(double angle, double distance, double speed, boolean hasPassed){
+        Missile move(double dt) {
+            return new Missile(angle, distance - dt * speed, speed, hasPassed);
         }
     }
     
@@ -54,30 +49,22 @@ public class Circle {
     }
     
     private void spawnMissiles(double dt, double difficulty){
-        var spawnInterval = Math.max(2.0, BASE_SPAWN_INTERVAL - difficulty * 0.1);
+        double BASE_SPAWN_INTERVAL = 1.5;
+        var spawnInterval = Math.max(0.5, BASE_SPAWN_INTERVAL - difficulty * 0.1);
         spawnTimer =- dt;
         
-        if(spawnTimer < 0 && missiles.size() < 3){
-            var speed = random.nextDouble(2,6) + 1;
-            var alterne = random.nextBoolean();
-            var oppose = random.nextBoolean();
+        if (spawnTimer <= 0 && missiles.size() < 3) {
+            var speed = random.nextDouble(2, 6) + 1;
+            var angle = random.nextDouble(0, 360);
             
-            if(alterne){
-                var coord_x_random = random.nextDouble(-border, border) + 1;
-                if(oppose) missiles.add(new Missile(coord_x_random, -border, speed, false));
-                else missiles.add(new Missile(coord_x_random, border, speed, false));
-            }
-            else{
-                var coord_y_random = random.nextDouble(-border, border) + 1;
-                if(oppose) missiles.add(new Missile(-border, coord_y_random, speed, false));
-                else missiles.add(new Missile(border, coord_y_random, speed, false));
-            }
+            missiles.add(new Missile(angle, 100, speed, false));
+            
             spawnTimer = spawnInterval;
         }
     }
     
     private void moveMissiles(double dt, double difficulty){
-        var dt_fin = dt * (1 - difficulty * 0.1);
+        var dt_fin = dt * (1 + difficulty * 0.1);
         missiles.replaceAll(m -> m.move(dt_fin));
     }
     
@@ -94,5 +81,14 @@ public class Circle {
         missiles.removeIf(m -> m.x == 0 && m.y == 0);
         
         return true;
+    }
+    
+    public boolean update(double dt, Input input, double difficulty) {
+        Game.checkInput(dt, input, difficulty);
+        
+        readInput(input);
+        spawnMissiles(dt, difficulty);
+        moveMissiles(dt, difficulty);
+        return checkBorder();
     }
 }
