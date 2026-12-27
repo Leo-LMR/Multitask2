@@ -2,6 +2,9 @@ package multitask2;
 
 import java.util.function.Function;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
 import multitask2.controller.Controller;
@@ -78,7 +81,7 @@ public final class Main {
         while (replay) {
             var model = new Model();
             var viewers = new Viewers();
-            addGame(model, viewers, new Circle(), 0, CircleView::new);
+            challenge(model, viewers);
             
             var view = new GeneralView(context, viewers);
             var controller = new Controller(model, view, context);
@@ -90,6 +93,19 @@ public final class Main {
         }
     }
     
+    private static void challenge(Model model, Viewers viewers) {
+	  List<Runnable> games = new ArrayList<>(List.of(
+	      () -> addGame(model, viewers, new Balance(), 0, BalanceView::new),
+	      () -> addGame(model, viewers, new Avoid(), 0, AvoidView::new),
+	      () -> addGame(model, viewers, new Touch(), 0, TouchView::new),
+	      () -> addGame(model, viewers, new Fly(), 0, FlyView::new),
+	      () -> addGame(model, viewers, new Jump(), 0, JumpView::new),
+	      () -> addGame(model, viewers, new Circle(), 0, CircleView::new)));
+	  Collections.shuffle(games);
+	  games.stream()
+	  	   .limit(3)
+	  	   .forEach(Runnable::run);
+	}
     /**
      * Enregistre un mini-jeu dans le modèle et associe à cette instance sa vue
      * graphique.
