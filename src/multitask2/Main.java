@@ -13,6 +13,7 @@ import multitask2.model.games.Balance;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Jump;
 import multitask2.model.games.Touch;
+import multitask2.model.games.Circle;
 import multitask2.view.EndView;
 import multitask2.view.GeneralView;
 import multitask2.view.MenuView;
@@ -76,9 +77,7 @@ public final class Main {
         while (replay) {
             var model = new Model();
             var viewers = new Viewers();
-            addGame(model, viewers, new Balance(), 0, BalanceView::new);
-            addGame(model, viewers, new Touch(), 0, TouchView::new);
-            addGame(model, viewers, new Jump(), 0, JumpView::new);
+            addGame(model, viewers, new Circle(), 0, CircleView::new);
             
             var view = new GeneralView(context, viewers);
             var controller = new Controller(model, view, context);
