@@ -48,9 +48,12 @@ public final class FlyView implements GameView {
       triangle.addPoint(x, y);              // pointe en bas
       triangle.addPoint(x, y + cote);
       triangle.addPoint(x + cote, y + cote / 2);
+      
+      var transformation = graphics.getTransform();
       graphics.rotate(angle, x + cote / 2.0, y + cote / 2.0);
 	  graphics.setColor(JOUEUR_COLOR);
 	  graphics.fillPolygon(triangle);
+	  graphics.setTransform(transformation);
 	}
 	private void updateAngle() {
 	  var target = fly.versLeHaut() ? -ANGLE_MAX : ANGLE_MAX;
