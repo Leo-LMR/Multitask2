@@ -10,6 +10,7 @@ import multitask2.controller.MenuController;
 import multitask2.model.Game;
 import multitask2.model.Model;
 import multitask2.model.games.Balance;
+import multitask2.model.games.Fly;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Jump;
 import multitask2.model.games.Touch;
