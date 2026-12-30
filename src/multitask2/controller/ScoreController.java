@@ -1,0 +1,117 @@
+package multitask2.controller;
+
+import java.util.Objects;
+
+import com.github.forax.zen.ApplicationContext;
+import com.github.forax.zen.PointerEvent;
+
+import multitask2.view.MenuView;
+
+public final class ScoreController {
+  /** Durée cible d'une image, en secondes (environ 60 images par seconde). */
+  private static final double TARGET_DT = 1.0 / 60;
+  /** Vue chargée d'afficher l'état courant du modèle. */
+  private final MenuView menuView;
+  /** État des touches maintenues et nouvellement pressées. */
+  private final Input input;
+  /** Contexte graphique utilisé pour récupérer les événements clavier. */
+  private final ApplicationContext context;
+  /** Indique si la boucle principale doit continuer. */
+  private boolean running;
+  /** Indique si l'on dois commencer les jeux ou pas (donc rester sur le menu ou pas). */
+  private boolean returnMenu;
+  
+  
+  /**
+   * Crée un contrôleur associé à la vue du menu et au contexte graphique
+   * fournis.
+   *
+   * @param menuView  vue du menu à redessiner à chaque image
+   * @param context   contexte dans lequel les événements clavier sont récupérés
+   */
+  public ScoreController (ApplicationContext context, MenuView menuView) {
+    this.context = Objects.requireNonNull(context);
+    this.menuView = Objects.requireNonNull(menuView);
+    input = new Input();
+    running = false;
+    returnMenu = false;
+    super();
+  }
+  /**
+   * Exécute la boucle principale jusqu'à ce que le modèle signale la fin de la
+   * partie ou que l'attente entre deux images soit interrompue.
+   *
+   * <p>
+   * À chaque itération, cette méthode calcule le temps écoulé depuis l'image
+   * précédente, plafonne ce pas à {@link #MAX_DT}, traite les événements, avance
+   * l'état temporel de l'entrée, dessine l'image puis attend si nécessaire pour 
+   * approcher la fréquence cible définie par {@link #TARGET_DT}.
+   * </p>
+   */
+  public boolean run() {
+	running = true;
+	while (running) {
+	  var now = System.nanoTime();
+	  pollInput();
+	  input.nextFrame();
+	  menuView.render();
+	  sleepUntilNextFrame(now);
+	}
+	return returnMenu;
+  }
+  
+  
+  /**
+   * Vide la file des événements disponibles et transmet les événements clavier à
+   * leur traitement. Les événements d'autres types sont consommés sans action
+   * particulière.
+   */
+  private void pollInput() {
+    for (var b = true; b;) {
+      b = switch (context.pollEvent()) {
+      case null -> false;
+      case PointerEvent pe -> {
+    	handlePointer(pe);
+    	yield true;
+      }
+      default -> true;
+      };
+    }
+  }
+  
+  /**
+   * S'occupe des évenements souris pour savoir si l'on a cliquer sur les
+   * boutons start ou quitter (ou aucun des deux), et modifies les champs 
+   * en conséquences
+   * 
+   * @param event événement clavier à interpréter
+   */
+  private void handlePointer(PointerEvent event) {
+    if (event.action() != PointerEvent.Action.POINTER_DOWN) {
+        return;
+    }
+    var location = event.location();
+    if (returnMenu = menuView.isStartButtonAt(location.x(), location.y())) {
+        running = false;
+    }
+  }
+  /**
+   * Attend la fin de l'intervalle cible d'une image si le traitement courant
+   * s'est terminé assez tôt.
+   *
+   * @param lastTime instant de référence de l'image courante, mesuré par
+   *                 {@link System#nanoTime()}
+   */
+  private void sleepUntilNextFrame(long lastTime) {
+    var elapsedTime = (System.nanoTime() - lastTime) / 1_000_000;
+    var sleepTime = (long) (TARGET_DT * 1000) - elapsedTime;
+    if (sleepTime > 0) {
+      try {
+        Thread.sleep(sleepTime);
+      } catch (InterruptedException e) {
+        running = false;
+      }
+    }
+  }
+}
+

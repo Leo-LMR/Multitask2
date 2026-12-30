@@ -23,6 +23,7 @@ public final class MenuView {
   private final int height;
   private final Rectangle startButton;
   private final Rectangle quitButton;
+  private final Rectangle scoreButton;
   
   public MenuView (ApplicationContext context) {
 	this.context = Objects.requireNonNull(context);
@@ -33,7 +34,9 @@ public final class MenuView {
     var x = (width - BUTTON_WIDTH) / 2;
     var y = height / 2;
     startButton = new Rectangle (x, y - 80, BUTTON_WIDTH, BUTTON_HEIGHT);
-    quitButton = new Rectangle (x, y + 20, BUTTON_WIDTH, BUTTON_HEIGHT);
+    scoreButton = new Rectangle (x, y + 20, BUTTON_WIDTH, BUTTON_HEIGHT);
+    quitButton = new Rectangle (x, y + 120, BUTTON_WIDTH, BUTTON_HEIGHT);
+    
   }
   
   public void render () {
@@ -50,10 +53,11 @@ public final class MenuView {
     drawCentered(graphics, "MULTITASK 2", height / 2 - 160);
 
     drawButton(graphics, startButton, "START");
+    drawButton(graphics, scoreButton, "SCORE");
     drawButton(graphics, quitButton, "QUIT");
 
     graphics.setFont(new Font("Arial", Font.PLAIN, 16));
-    drawCentered(graphics, "S / SPACE: Start     Q / ESC: Quit", height / 2 + 150);
+    drawCentered(graphics, "S / SPACE: Start     Q / ESC: Quit", height / 2 + 225);
   }
   
   private static void drawButton(Graphics2D graphics, Rectangle bounds, String text) {
@@ -85,5 +89,14 @@ public final class MenuView {
     return quitButton.contains(x, y);
   }
   
+  public boolean isScoreButtonAt(int x, int y) {
+	return scoreButton.contains(x, y);
+  }
+  
 }
+
+
+
+
+
 

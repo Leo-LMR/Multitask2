@@ -10,6 +10,7 @@ import com.github.forax.zen.PointerEvent;
 import multitask2.view.MenuView;
 
 public final class MenuController {
+  public enum Choice { START, SCORE, QUIT }
   /** Durée cible d'une image, en secondes (environ 60 images par seconde). */
   private static final double TARGET_DT = 1.0 / 60;
   /** Vue chargée d'afficher l'état courant du modèle. */
@@ -18,10 +19,8 @@ public final class MenuController {
   private final Input input;
   /** Contexte graphique utilisé pour récupérer les événements clavier. */
   private final ApplicationContext context;
-  /** Indique si la boucle principale doit continuer. */
-  private boolean running;
-  /** Indique si l'on dois commencer les jeux ou pas (donc rester sur le menu ou pas). */
-  private boolean startGame;
+  
+  private Choice choice;
   
   
   /**
@@ -37,6 +36,7 @@ public final class MenuController {
     input = new Input();
     running = false;
     startGame = false;
+    scoreShow = false;
     super();
   }
   /**

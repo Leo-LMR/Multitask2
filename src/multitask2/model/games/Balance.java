@@ -79,7 +79,6 @@ public final class Balance implements Game {
    */
   private void readInput(double dt, Input input) {
     var dir = (input.isKeyDown(Key.LEFT) ? -1 : 0)+ (input.isKeyDown(Key.RIGHT) ? 1 : 0);
-
     if (dir != 0) {
         tilt = Game.dontExceed(tilt + dir * TILT_SPEED_DEG_PER_SEC * dt,MAX_TILT_DEGREES);
     } else {

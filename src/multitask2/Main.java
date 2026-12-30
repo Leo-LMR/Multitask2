@@ -55,6 +55,10 @@ public final class Main {
     
     public static void menu(ApplicationContext context) {
         try {
+        	while (true) {
+        		
+        	}
+        	/*
             while (true) {
                 var menuView = new MenuView(context);
                 var menuController = new MenuController(context, menuView);
@@ -63,6 +67,7 @@ public final class Main {
                 }
                 game(context);
             }
+            */
         } finally {
             context.dispose();
         }
