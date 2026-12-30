@@ -34,9 +34,7 @@ public final class MenuController {
     this.context = Objects.requireNonNull(context);
     this.menuView = Objects.requireNonNull(menuView);
     input = new Input();
-    running = false;
-    startGame = false;
-    scoreShow = false;
+    choice = null;
     super();
   }
   /**
@@ -50,9 +48,8 @@ public final class MenuController {
    * approcher la fréquence cible définie par {@link #TARGET_DT}.
    * </p>
    */
-  public boolean run() {
-	running = true;
-	while (running) {
+  public Choice run() {
+	while (choice == null) {
 	  var now = System.nanoTime();
 	  pollInput();
 	  handleInput();
@@ -60,7 +57,13 @@ public final class MenuController {
 	  menuView.render();
 	  sleepUntilNextFrame(now);
 	}
-	return startGame;
+	return choice;
+  }
+  
+  private void choose (Choice newChoice){
+	if (choice == null) {
+	  choice = newChoice;
+	}
   }
   
   
@@ -111,10 +114,14 @@ public final class MenuController {
     if (event.action() != PointerEvent.Action.POINTER_DOWN) {
         return;
     }
-    var location = event.location();
-    startGame = menuView.isStartButtonAt(location.x(), location.y());
-    if (startGame || menuView.isQuitButtonAt(location.x(), location.y())) {
-        running = false;
+    var x = event.location().x();
+    var y = event.location().y();
+    if (menuView.isStartButtonAt(x, y)) {
+      choose(Choice.START);
+    } else if (menuView.isScoreButtonAt(x, y)){
+      choose(Choice.SCORE);
+    } else if (menuView.isQuitButtonAt(x, y)) {
+      choose(Choice.QUIT);
     }
   }
   
@@ -125,12 +132,12 @@ public final class MenuController {
    */
   private void handleInput() {
     if (input.isKeyJustPressed(KeyboardEvent.Key.S) || input.isKeyJustPressed(KeyboardEvent.Key.SPACE)) {
-        startGame = true;
-        running = false;
-    }
-    if (input.isKeyJustPressed(KeyboardEvent.Key.Q) || input.isKeyJustPressed(KeyboardEvent.Key.ESCAPE)) {
-        running = false;
-    }
+      choose(Choice.START);
+    } else if (input.isKeyJustPressed(KeyboardEvent.Key.I)) {
+      choose(Choice.SCORE);
+    } else if (input.isKeyJustPressed(KeyboardEvent.Key.Q) || input.isKeyJustPressed(KeyboardEvent.Key.ESCAPE)) {
+      choose(Choice.QUIT);
+    } 
   }
   
   /**
@@ -147,7 +154,7 @@ public final class MenuController {
       try {
         Thread.sleep(sleepTime);
       } catch (InterruptedException e) {
-        running = false;
+        choose(Choice.QUIT);
       }
     }
   }

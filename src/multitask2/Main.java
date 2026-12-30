@@ -58,16 +58,6 @@ public final class Main {
         	while (true) {
         		
         	}
-        	/*
-            while (true) {
-                var menuView = new MenuView(context);
-                var menuController = new MenuController(context, menuView);
-                if (!menuController.run()) {
-                    break;
-                }
-                game(context);
-            }
-            */
         } finally {
             context.dispose();
         }

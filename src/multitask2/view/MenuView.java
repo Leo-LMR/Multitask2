@@ -57,7 +57,7 @@ public final class MenuView {
     drawButton(graphics, quitButton, "QUIT");
 
     graphics.setFont(new Font("Arial", Font.PLAIN, 16));
-    drawCentered(graphics, "S / SPACE: Start     Q / ESC: Quit", height / 2 + 225);
+    drawCentered(graphics, "S / SPACE: Start     I: SCORE     Q / ESC: Quit", height / 2 + 225);
   }
   
   private static void drawButton(Graphics2D graphics, Rectangle bounds, String text) {

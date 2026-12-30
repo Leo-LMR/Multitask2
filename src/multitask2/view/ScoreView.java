@@ -29,9 +29,8 @@ public final class ScoreView {
     width = screen.width(); // Ne peut pas les réutiliser dans le constructeur ??
     height = screen.height(); // Ne peut pas les réutiliser dans le constructeur ??
 
-    var x = width + BUTTON_WIDTH;
-    var y = height / 2;
-    menuButton = new Rectangle (x, y - 80, BUTTON_WIDTH, BUTTON_HEIGHT);
+    var x = (width - BUTTON_WIDTH) / 2;
+    menuButton = new Rectangle (x, height - 2 * BUTTON_HEIGHT, BUTTON_WIDTH, BUTTON_HEIGHT);
     
   }
   
@@ -47,8 +46,10 @@ public final class ScoreView {
     graphics.setColor(Color.WHITE);
     graphics.setFont(new Font("Arial", Font.BOLD, 42));
     drawCentered(graphics, "SCORE", height / 2 - 160);
-
     drawButton(graphics, menuButton, "MENU");
+    
+    graphics.setFont(new Font("Arial", Font.PLAIN, 16));
+    drawCentered(graphics, "Q / ESC: Menu", height - BUTTON_HEIGHT / 2);
   }
   
   private static void drawButton(Graphics2D graphics, Rectangle bounds, String text) {

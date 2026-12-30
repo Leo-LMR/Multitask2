@@ -3,24 +3,21 @@ package multitask2.controller;
 import java.util.Objects;
 
 import com.github.forax.zen.ApplicationContext;
+import com.github.forax.zen.KeyboardEvent;
+import com.github.forax.zen.KeyboardEvent.Key;
 import com.github.forax.zen.PointerEvent;
 
-import multitask2.view.MenuView;
+import multitask2.view.ScoreView;
 
 public final class ScoreController {
   /** Durée cible d'une image, en secondes (environ 60 images par seconde). */
   private static final double TARGET_DT = 1.0 / 60;
   /** Vue chargée d'afficher l'état courant du modèle. */
-  private final MenuView menuView;
-  /** État des touches maintenues et nouvellement pressées. */
-  private final Input input;
+  private final ScoreView scoreView;
   /** Contexte graphique utilisé pour récupérer les événements clavier. */
   private final ApplicationContext context;
   /** Indique si la boucle principale doit continuer. */
   private boolean running;
-  /** Indique si l'on dois commencer les jeux ou pas (donc rester sur le menu ou pas). */
-  private boolean returnMenu;
-  
   
   /**
    * Crée un contrôleur associé à la vue du menu et au contexte graphique
@@ -29,12 +26,10 @@ public final class ScoreController {
    * @param menuView  vue du menu à redessiner à chaque image
    * @param context   contexte dans lequel les événements clavier sont récupérés
    */
-  public ScoreController (ApplicationContext context, MenuView menuView) {
+  public ScoreController (ApplicationContext context, ScoreView scoreView) {
     this.context = Objects.requireNonNull(context);
-    this.menuView = Objects.requireNonNull(menuView);
-    input = new Input();
+    this.scoreView = Objects.requireNonNull(scoreView);
     running = false;
-    returnMenu = false;
     super();
   }
   /**
@@ -48,37 +43,36 @@ public final class ScoreController {
    * approcher la fréquence cible définie par {@link #TARGET_DT}.
    * </p>
    */
-  public boolean run() {
+  public void run() {
 	running = true;
 	while (running) {
 	  var now = System.nanoTime();
 	  pollInput();
-	  input.nextFrame();
-	  menuView.render();
+	  scoreView.render();
 	  sleepUntilNextFrame(now);
 	}
-	return returnMenu;
   }
-  
-  
   /**
    * Vide la file des événements disponibles et transmet les événements clavier à
    * leur traitement. Les événements d'autres types sont consommés sans action
    * particulière.
    */
   private void pollInput() {
-    for (var b = true; b;) {
-      b = switch (context.pollEvent()) {
-      case null -> false;
-      case PointerEvent pe -> {
-    	handlePointer(pe);
-    	yield true;
+    for (var event = context.pollEvent(); event != null; event = context.pollEvent()) {
+      switch (event) {
+      case KeyboardEvent ke -> handleKey(ke);
+      case PointerEvent pe -> handlePointer(pe);
+      default -> { }
       }
-      default -> true;
-      };
     }
   }
   
+  private void handleKey(KeyboardEvent event) {
+    var pressed = event.action() == KeyboardEvent.Action.KEY_PRESSED;
+    if (pressed && (event.key() == Key.ESCAPE || event.key() == Key.Q)) {
+      running = false;
+    }
+  }
   /**
    * S'occupe des évenements souris pour savoir si l'on a cliquer sur les
    * boutons start ou quitter (ou aucun des deux), et modifies les champs 
@@ -91,7 +85,7 @@ public final class ScoreController {
         return;
     }
     var location = event.location();
-    if (returnMenu = menuView.isStartButtonAt(location.x(), location.y())) {
+    if (scoreView.isMenuButtonAt(location.x(), location.y())) {
         running = false;
     }
   }
