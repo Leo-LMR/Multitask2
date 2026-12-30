@@ -45,7 +45,7 @@ public final class ScoreView {
 
     graphics.setColor(Color.WHITE);
     graphics.setFont(new Font("Arial", Font.BOLD, 42));
-    drawCentered(graphics, "SCORE", height / 2 - 160);
+    drawCentered(graphics, "SCORE", height / 2 - 190);
     drawButton(graphics, menuButton, "MENU");
     
     graphics.setFont(new Font("Arial", Font.PLAIN, 16));

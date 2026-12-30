@@ -10,6 +10,7 @@ import com.github.forax.zen.ApplicationContext;
 import multitask2.controller.Controller;
 import multitask2.controller.EndController;
 import multitask2.controller.MenuController;
+import multitask2.controller.ScoreController;
 import multitask2.model.Game;
 import multitask2.model.Model;
 import multitask2.model.games.Balance;
@@ -21,6 +22,7 @@ import multitask2.model.games.Circle;
 import multitask2.view.EndView;
 import multitask2.view.GeneralView;
 import multitask2.view.MenuView;
+import multitask2.view.ScoreView;
 import multitask2.view.Viewers;
 import multitask2.view.games.*;
 
@@ -54,13 +56,19 @@ public final class Main {
     }
     
     public static void menu(ApplicationContext context) {
-        try {
-        	while (true) {
-        		
-        	}
-        } finally {
-            context.dispose();
-        }
+      try {
+    	var menuView = new MenuView(context);
+    	var running = true;
+    	while (running) {
+    	  switch (new MenuController(context, menuView).run()) {
+    	  case START -> game(context);
+    	  case SCORE -> new ScoreController(context, new ScoreView(context)).run();
+    	  case QUIT -> running = false;
+    	  }
+    	}
+      } finally {
+        context.dispose();
+      }
     }
 
     /**
